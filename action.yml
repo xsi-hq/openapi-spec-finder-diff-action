@@ -1,0 +1,71 @@
+name: OpenAPI Spec Finder and Diff (Apify)
+description: Find or compare OpenAPI specs with the xsi/openapi-spec-finder-diff Apify Actor.
+author: xsi
+branding:
+  icon: box
+  color: blue
+inputs:
+  apify-token:
+    description: Apify API token of the account that runs and pays for the Actor (pay per event on Apify).
+    required: true
+  mode:
+    description: find or compare. Empty leaves the Actor default.
+    required: false
+    default: ''
+  targets:
+    description: API domains, docs pages or spec URLs, one per line. Used in find mode.
+    required: false
+    default: ''
+  base-spec:
+    description: Old spec URL or pasted JSON/YAML, used in compare mode.
+    required: false
+    default: ''
+  head-spec:
+    description: New spec URL or pasted JSON/YAML, used in compare mode.
+    required: false
+    default: ''
+  tool-format:
+    description: Optional tool export: none, mcp, openai or anthropic. Schema default is none.
+    required: false
+    default: ''
+  output-dir:
+    description: Directory where results.json is written.
+    required: false
+    default: 'openapi-spec'
+  max-charge-usd:
+    description: Maximum amount in USD the Actor run may charge to the Apify account, at least 0.01. Sent as maxTotalChargeUsd.
+    required: false
+    default: '1'
+  timeout-seconds:
+    description: Maximum time to wait for the Actor run, from 30 to 3600 seconds.
+    required: false
+    default: '600'
+outputs:
+  row-count:
+    description: Number of dataset rows written to results.json.
+    value: ${{ steps.extract.outputs.row-count }}
+  error-count:
+    description: Number of dataset rows that carry an error.
+    value: ${{ steps.extract.outputs.error-count }}
+  results-json:
+    description: Path of results.json.
+    value: ${{ steps.extract.outputs.results-json }}
+  output-dir:
+    description: Directory containing the result files.
+    value: ${{ steps.extract.outputs.output-dir }}
+runs:
+  using: composite
+  steps:
+    - id: extract
+      shell: bash
+      env:
+        APIFY_TOKEN: ${{ inputs.apify-token }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_TARGETS: ${{ inputs.targets }}
+        INPUT_BASE_SPEC: ${{ inputs.base-spec }}
+        INPUT_HEAD_SPEC: ${{ inputs.head-spec }}
+        INPUT_TOOL_FORMAT: ${{ inputs.tool-format }}
+        INPUT_OUTPUT_DIR: ${{ inputs.output-dir }}
+        INPUT_MAX_CHARGE_USD: ${{ inputs.max-charge-usd }}
+        INPUT_TIMEOUT_SECONDS: ${{ inputs.timeout-seconds }}
+      run: node "${{ github.action_path }}/scripts/extract.mjs"

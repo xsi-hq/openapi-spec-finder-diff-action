@@ -1,0 +1,19 @@
+name: Run OpenAPI Spec Finder and Diff
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: result
+        uses: xsi-hq/openapi-spec-finder-diff-action@v1
+        with:
+          apify-token: ${{ secrets.APIFY_TOKEN }}
+          targets: |
+            petstore3.swagger.io
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openapi-spec
+          path: openapi-spec
